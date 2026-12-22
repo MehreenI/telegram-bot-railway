@@ -46,8 +46,8 @@ Create a free key at <https://console.groq.com/keys>. This is your
 This project needs **Python 3.12** (3.15 is too new for some of these packages).
 
 ```powershell
-git clone <your-repo-url>
-cd class-02-telegram-bot
+git clone https://github.com/MehreenI/telegram-bot-railway.git
+cd telegram-bot-railway
 py -V:3.12 -m venv venv
 venv\Scripts\activate
 python -V          # should print Python 3.12.x
@@ -96,6 +96,19 @@ You should see:
 Now open your bot in Telegram (BotFather gave you a `t.me/...` link), send
 `/start`, and start asking questions. Keep the terminal open — the bot only
 works while `run.py` is running. Stop it with `Ctrl+C`.
+
+## Deploy on Railway
+
+The bot uses polling, so it needs no public URL or port.
+
+1. Sign in at <https://railway.com> with a verified GitHub account.
+2. Create a project from this GitHub repo.
+3. In **Variables**, add `TELEGRAM_BOT_TOKEN` and `GROQ_API_KEY`.
+4. In **Settings**, set the start command to `python run.py` and keep one replica.
+5. Stop the bot on your laptop. Two running copies cause a Telegram `Conflict` error.
+6. Deploy, wait for `Bot is running` in the logs, then send `/start` from your phone.
+
+Railway replaces the container on every deploy, which clears the saved conversations. To keep them, attach a volume at `/data` and set `HISTORY_FILE=/data/telegram_histories.json`.
 
 ## Commands
 
@@ -158,6 +171,7 @@ bot/
 run.py              Entry point: python run.py
 tests/              Plain pytest tests for the history store and the settings.
 requirements.txt    Dependencies.
+.python-version     Python 3.12, also read by Railway.
 .env.example        Template for .env — copy it, never commit the real one.
 .gitignore          Keeps .env, data/ and venv/ out of git.
 data/               Created on first run; holds telegram_histories.json (gitignored).
@@ -169,6 +183,7 @@ The conversation store and the settings can be tested without a Telegram token
 or an API key:
 
 ```powershell
+pip install pytest
 python -m pytest
 ```
 
